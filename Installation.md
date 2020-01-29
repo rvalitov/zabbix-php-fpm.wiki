@@ -274,7 +274,7 @@ chmod +x /usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master
 Now resync the websites using ISPConfig control panel: go to `"Tools"->"Sync Tools"->"Resync"`.
 Check "Websites" only and click "Start":
 
-![ISPConfig resync interface](https://github.com/rvalitov/zabbix-php-fpm.wiki/raw/master/media/ispconfig-resync.jpg)
+![ISPConfig resync interface](https://github.com/rvalitov/zabbix-php-fpm/wiki/media/ispconfig-resync.jpg)
 
 ## 1.6. Adjust PHP-FPM pools configuration
 This step is required if you don't use ISPConfig.
@@ -311,7 +311,7 @@ Extract the XML template file from the archive that corresponds to your version 
 For example, use file `/zabbix/zabbix_php_fpm_template_4.0.xml` for Zabbix server 4.0. If there's no version of the template that matches your version of Zabbix server, then try to use the nearest version of the template that is not higher than your version of Zabbix server.
 For example, template version 4.0 also works for higher versions of Zabbix server, such as 4.2 and 4.4. But template version 4.0 will not work for Zabbix 3.x.
 Upload the extracted file to your Zabbix server. To do so go to `"Configuration"->"Templates"->"Import"` in Zabbix frontend:
-![Zabbix template import interface](https://github.com/rvalitov/zabbix-php-fpm.wiki/raw/master/media/zabbix-import.jpg)
+![Zabbix template import interface](https://github.com/rvalitov/zabbix-php-fpm/wiki/media/zabbix-import.jpg)
 
 ## 2.2. Add the template to your hosts
 Add template "Template App PHP-FPM" to the desired hosts.
