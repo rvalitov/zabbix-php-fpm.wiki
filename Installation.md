@@ -61,7 +61,7 @@ unzip -j /tmp/zabbix-php-fpm.zip "*/zabbix/*" "*/ispconfig/*" -d /tmp/zabbix-php
 Copy the required files to the Zabbix agent configuration directory:
 
 ```console
-cp /tmp/zabbix-php-fpm/userparameter_php_fpm.conf /etc/zabbix/zabbix_agentd.d/
+cp /tmp/zabbix-php-fpm/userparameter_php_fpm.conf $(find /etc/zabbix/ -name zabbix_agentd*.d -type d | head -n1)
 cp /tmp/zabbix-php-fpm/zabbix_php_fpm_discovery.sh /etc/zabbix/
 cp /tmp/zabbix-php-fpm/zabbix_php_fpm_status.sh /etc/zabbix/
 ```
