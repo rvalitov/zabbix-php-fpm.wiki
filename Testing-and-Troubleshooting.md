@@ -7,6 +7,10 @@ To view the import errors, please click the "Details" section in the Zabbix GUI.
 
 Then check the Zabbix server log, for Debian/Ubuntu it's located at `/var/log/zabbix/zabbix_server.log`.
 
+Most common errors:
+
+- `Prototype "X" contains item prototypes from multiple discovery rules`. This problem means that you have a conflict of names: this template you are trying to import uses names of discovery rules, items, etc. that are already defined in your Zabbix server in some existing template. Usually it happens when you tried different PHP-FPM templates from different vendors, so they may use the same naming conventions. You should remove (using `Delete and Clear` button) the conflicting template prior to importing this one. **Note**: using `Delete` button instead of `Delete and Clear` does not completely remove all data associated with the template, as a result it does not solve the conflict. Please use `Delete and Clear` button only. 
+
 # 2. The template does not work
 If the template imported successfully and you assigned it to your host, but do not see the data (it's partially or completely missing) from this template in Zabbix, then please follow the steps below to find the cause of the problem and the related solution.
 
