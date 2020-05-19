@@ -86,8 +86,16 @@ Please, use the [`zabbix_get`](https://www.zabbix.com/documentation/4.4/manual/c
 ### Installation
 Please, install this utility first, because usually it's not installed automatically:
 
+##### For `apt-get` based environments (Debian, Ubuntu, etc.):
+
 ```console
 apt-get install zabbix-get
+```
+
+##### For `yum` based environments (CentOS):
+
+```console
+yum install zabbix-get
 ```
 
 ### Command examples

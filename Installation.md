@@ -10,7 +10,7 @@ Install required packages.
 
 ```bash
 apt-get update
-apt-get -y install grep gawk lsof jq libfcgi0ldbl
+apt-get -y install grep gawk lsof jq libfcgi0ldbl unzip
 ```
 Additionally, for Debian Jessie 8.x and earlier (or for equivalent Ubuntu version):
 
@@ -28,8 +28,16 @@ apt-get -y install libfcgi-bin
 
 ```bash
 yum check-update
-yum install grep gawk lsof jq fcgi
+yum install grep gawk lsof jq fcgi unzip
 ```
+
+If some utilities not found and failed to install, then add `EPEL` repository:
+
+```console
+yum install epel-release
+```
+
+Then try to install the required utilities again.
 
 ## 1.2. Install Zabbix PHP-FPM template
 First, please, download the template archive: you can use either the [latest published release](https://github.com/rvalitov/zabbix-php-fpm/releases/latest) (the latest stable version, I hope :sweat_smile:) or use the active development version (that contains all the latest features and updates).
@@ -158,8 +166,16 @@ Check again that the Zabbix agent runs as `root` now.
 ### 1.3.2. Method #2. Grant privileges to the PHP-FPM auto discovery script only
 If you don't want to run Zabbix Agent as root, then you can configure the privileges only to our script. In this case you need to have `sudo` installed:
 
+##### For `apt-get` based environments (Debian, Ubuntu, etc.):
+
 ```console
 apt-get install sudo
+```
+
+##### For `yum` based environments (CentOS):
+
+```console
+yum install sudo
 ```
 
 Now edit the `/etc/sudoers` file by running command:
@@ -176,7 +192,7 @@ zabbix ALL = NOPASSWD: /etc/zabbix/zabbix_php_fpm_discovery.sh
 
 Here we specified `zabbix` as the user under which the Zabbix Agent is run. This is the default name, but if you have a custom installation with different name, then please, change it accordingly. Save and exit the editor. Your modifications will be applied.
 
-Now edit the file `userparameter_php_fpm.conf`. Find the line:
+Now edit the file `/etc/zabbix/zabbix_agentd.d/userparameter_php_fpm.conf`. Find the line:
 
 ```
 UserParameter=php-fpm.discover[*],/etc/zabbix/zabbix_php_fpm_discovery.sh $1
