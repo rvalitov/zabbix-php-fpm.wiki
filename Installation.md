@@ -204,6 +204,14 @@ Add `sudo` there, so the line should be:
 UserParameter=php-fpm.discover[*],sudo /etc/zabbix/zabbix_php_fpm_discovery.sh $1
 ```
 
+If you have [SELinux](https://wiki.centos.org/HowTos/SELinux) enabled, please disable it, otherwise everything we've done with `visudo` will be ignored. You can disable SELinux using the following command:
+
+```console
+setenforce 0
+```
+
+Alternatively, you can configure SELinux to handle our modifications to `sudoers`, but this is beyond the scope of this manual. If you achieve success with such configuration, please, share it to update this manual.
+
 That's all. 
 
 ## 1.4. Linux Tuning (optional)
