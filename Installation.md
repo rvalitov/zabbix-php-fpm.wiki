@@ -9,19 +9,19 @@ Install required packages.
 ##### For `apt-get` based environments (Debian, Ubuntu, etc.):
 
 ```bash
-apt-get update
-apt-get -y install grep gawk lsof jq libfcgi0ldbl unzip
+sudo apt-get update
+sudo apt-get -y install grep gawk lsof jq unzip
 ```
 Additionally, for Debian Jessie 8.x and earlier (or for equivalent Ubuntu version):
 
 ```bash
-apt-get -y install libfcgi0ldbl
+sudo apt-get -y install libfcgi0ldbl
 ```
 
 Additionally, for Debian Stretch 9.x and later (or for equivalent Ubuntu version):
 
 ```bash
-apt-get -y install libfcgi-bin
+sudo apt-get -y install libfcgi-bin
 ```
 
 ##### For `yum` based environments (CentOS):
@@ -69,145 +69,39 @@ unzip -j /tmp/zabbix-php-fpm.zip "*/zabbix/*" "*/ispconfig/*" -d /tmp/zabbix-php
 Copy the required files to the Zabbix agent configuration directory:
 
 ```console
-cp /tmp/zabbix-php-fpm/userparameter_php_fpm.conf $(find /etc/zabbix/ -name zabbix_agentd*.d -type d | head -n1)
-cp /tmp/zabbix-php-fpm/zabbix_php_fpm_discovery.sh /etc/zabbix/
-cp /tmp/zabbix-php-fpm/zabbix_php_fpm_status.sh /etc/zabbix/
+sudo cp /tmp/zabbix-php-fpm/userparameter_php_fpm.conf $(find /etc/zabbix/ -name zabbix_agentd*.d -type d | head -n1)
+sudo cp /tmp/zabbix-php-fpm/zabbix_php_fpm_discovery.sh /etc/zabbix/
+sudo cp /tmp/zabbix-php-fpm/zabbix_php_fpm_status.sh /etc/zabbix/
 ```
 
 Configure access rights:
 
 ```console
-chmod +x /etc/zabbix/zabbix_php_fpm_discovery.sh
-chmod +x /etc/zabbix/zabbix_php_fpm_status.sh
+sudo chmod +x /etc/zabbix/zabbix_php_fpm_discovery.sh
+sudo chmod +x /etc/zabbix/zabbix_php_fpm_status.sh
 ```
 
 ## 1.3. Root privileges
-Automatic detection of pools requires root privileges. You can achieve it using one of the methods below.
+Automatic detection of pools and acessing sockets require root privileges. We need to allow Zabbix use `sudo` for our scripts.
 
-### 1.3.1. Method #1. Root privileges for Zabbix Agent
-This method sets root privileges for Zabbix Agent, i.e. the Zabbix Agent will run under `root` user, as a result all user scripts will also have the root access rights. 
-
-Edit Zabbix agent configuration file `/etc/zabbix/zabbix_agentd.conf`, find `AllowRoot` option and enable it:
-
-```
-### Option: AllowRoot
-#       Allow the agent to run as 'root'. If disabled and the agent is started by 'root', the agent
-#       will try to switch to the user specified by the User configuration option instead.
-#       Has no effect if started under a regular user.
-#       0 - do not allow
-#       1 - allow
-#
-# Mandatory: no
-# Default:
-# AllowRoot=0
-AllowRoot=1
-```
-
-In the same file find option `User` and set it to `root`:
-
-
-```
-### Option: User
-#       Drop privileges to a specific, existing user on the system.
-#       Only has effect if run as 'root' and AllowRoot is disabled.
-#
-# Mandatory: no
-# Default:
-# User=zabbix
-User=root
-```
-
-Restart the Zabbix agent service, for example:
+Edit the `/etc/sudoers` file by running command:
 
 ```console
-systemctl restart zabbix-agent
-```
-
-Check that the Zabbix agent runs under `root` user:
-
-```console
-user@server:~$ ps aux | grep "zabbix_agent"
-user       3761  0.0  0.0   8132   928 pts/0    S+   18:32   0:00 grep zabbix_agent
-root      6026  0.0  0.0  86968  3472 ?        S    Dec14   0:00 /usr/sbin/zabbix_agentd -c /etc/zabbix/zabbix_agentd.conf
-root      6027  0.7  0.0  87056  5044 ?        S    Dec14  76:00 /usr/sbin/zabbix_agentd: collector [idle 1 sec]
-root      6028  0.0  0.0 161160 11092 ?        S    Dec14   7:41 /usr/sbin/zabbix_agentd: listener #1 [waiting for connection]
-root      6029  0.0  0.0 161244 11180 ?        S    Dec14   7:43 /usr/sbin/zabbix_agentd: listener #2 [waiting for connection]
-root      6030  0.0  0.0 161136 11072 ?        S    Dec14   7:43 /usr/sbin/zabbix_agentd: listener #3 [waiting for connection]
-```
-
-You should see `root` above. Otherwise, the Zabbix agent works without `root` privileges and will not be able to discover the PHP pools.
-
-Since some updates of Zabbix agent and in some OS the above changes are not enough and the following actions must be performed (as desribed in Zabbix manual for versions [4.0](https://www.zabbix.com/documentation/4.0/manual/appendix/install/run_agent_as_root), [4.4](https://www.zabbix.com/documentation/4.4/manual/appendix/install/run_agent_as_root)). 
-
-Create a directory for configuration file:
-
-```console
-mkdir /etc/systemd/system/zabbix-agent.service.d
-
-```
-
-Create file `/etc/systemd/system/zabbix-agent.service.d/override.conf` with the following content:
-
-```console
-[Service]
-User=root
-Group=root
-```
-
-Reload daemons and restart `zabbix-agent` service:
-
-```console
-systemctl daemon-reload
-systemctl restart zabbix-agent
-```
-
-Check again that the Zabbix agent runs as `root` now.
-
-### 1.3.2. Method #2. Grant privileges to the PHP-FPM auto discovery script only
-If you don't want to run Zabbix Agent as root, then you can configure the privileges only to our script. In this case you need to have `sudo` installed:
-
-##### For `apt-get` based environments (Debian, Ubuntu, etc.):
-
-```console
-apt-get install sudo
-```
-
-##### For `yum` based environments (CentOS):
-
-```console
-yum install sudo
-```
-
-Now edit the `/etc/sudoers` file by running command:
-
-```console
-visudo
+sudo visudo
 ```
 
 Add the following line to this file:
 
 ```
-zabbix ALL = NOPASSWD: /etc/zabbix/zabbix_php_fpm_discovery.sh
+zabbix ALL = NOPASSWD: /etc/zabbix/zabbix_php_fpm_discovery.sh,/etc/zabbix/zabbix_php_fpm_status.sh
 ```
 
 Here we specified `zabbix` as the user under which the Zabbix Agent is run. This is the default name, but if you have a custom installation with different name, then please, change it accordingly. Save and exit the editor. Your modifications will be applied.
 
-Now edit the file `/etc/zabbix/zabbix_agentd.d/userparameter_php_fpm.conf`. Find the line:
-
-```
-UserParameter=php-fpm.discover[*],/etc/zabbix/zabbix_php_fpm_discovery.sh $1
-```
-
-Add `sudo` there, so the line should be:
-
-```
-UserParameter=php-fpm.discover[*],sudo /etc/zabbix/zabbix_php_fpm_discovery.sh $1
-```
-
 If you have [SELinux](https://wiki.centos.org/HowTos/SELinux) enabled, please disable it, otherwise everything we've done with `visudo` will be ignored. You can disable SELinux using the following command:
 
 ```console
-setenforce 0
+sudo setenforce 0
 ```
 
 Alternatively, you can configure SELinux to handle our modifications to `sudoers`, but this is beyond the scope of this manual. If you achieve success with such configuration, please, share it to update this manual.
@@ -228,13 +122,13 @@ cat /proc/sys/net/core/somaxconn
 Let's increase it to 1024:
 
 ```console
-echo "net.core.somaxconn=1024" >> /etc/sysctl.conf
+echo "net.core.somaxconn=1024" | sudo tee -a /etc/sysctl.conf
 ```
 
 Now we can cause the settings to be loaded by running:
 
 ```console
-sysctl -p
+sudo sysctl -p
 ```
 
 ## 1.5. Adjust ISPConfig
@@ -313,7 +207,7 @@ pm.status_path = /php-fpm-status
 You can set another path here if needed. Finally, restart the PHP-FPM, for example:
 
 ```console
-service php7.3-fpm restart
+sudo service php7.3-fpm restart
 ```
 
 ## 1.7. Clean up
