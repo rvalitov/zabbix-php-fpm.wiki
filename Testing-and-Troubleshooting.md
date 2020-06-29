@@ -134,7 +134,7 @@ Most common problems of testing the `php-fpm.discover` key:
 Command syntax:
 
 ```console
-zabbix_get -s ZABBIX_HOST_IP -p ZABBIX_HOST_PORT -k php-fpm.discover.status["POOL_URL","POOL_PATH"]
+zabbix_get -s ZABBIX_HOST_IP -p ZABBIX_HOST_PORT -k php-fpm.status["POOL_URL","POOL_PATH"]
 ```
 
 Command output example:
