@@ -144,6 +144,17 @@ root@server:/# zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.status["localhost:900
 {"pool":"www2","process manager":"static","start time":1578093850,"start since":149,"accepted conn":3,"listen queue":0,"max listen queue":0,"listen queue len":511,"idle processes":4,"active processes":1,"total processes":5,"max active processes":1,"max children reached":0,"slow requests":0}
 ```
 
+## 2.3. Check file encoding
+This problem may happen when you download the files in Windows, edit them and then upload them to your Linux server. In this case the scripts may have line endings in Windows style, but Linux style are required. You may use `dos2unix` utility to change the line endings on the Linux server, for example:
+
+```console
+user@server:/# sudo apt-get install dos2unix -y
+user@server:/# sudo dos2unix /etc/zabbix/zabbix_php_fpm_discovery.sh
+dos2unix: converting file /etc/zabbix/zabbix_php_fpm_discovery.sh to Unix format...
+user@server:/# sudo dos2unix /etc/zabbix/zabbix_php_fpm_status.sh
+dos2unix: converting file /etc/zabbix/zabbix_php_fpm_status.sh to Unix format...
+``` 
+
 # 3. Other issues 
 ## 3.1. Multiple items in Zabbix "Latest data" section
 If you open the "Latest data" section in Zabbix, then you may notice that items of this template are displayed twice: grouped as members of the PHP-FPM app, and grouped by discovered pools. This is not a bug: that's the way Zabbix groups and displays data by default. Filtering helps to show only the data you need (without duplicates), use the `Select` button:
