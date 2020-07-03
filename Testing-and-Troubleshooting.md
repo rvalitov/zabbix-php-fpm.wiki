@@ -20,7 +20,9 @@ This step checks that the script to discover PHP-FPM pools works on your machine
 ```console
 user@server:~$ sudo -u zabbix sudo bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
 ```
+
 **Important:** please make sure that you use `bash` in the command above, not `sh` or other alternatives, otherwise you may get a script syntax error message.
+
 **Note:** we use `sudo` two times here. First `sudo` is used to run the command as `zabbix` user, second `sudo` is used to run the script with root privileges. This approach provides maximum simulation how zabbix agent runs it. You may also test the script directly without running it as `zabbix` user:
 
 ```console
