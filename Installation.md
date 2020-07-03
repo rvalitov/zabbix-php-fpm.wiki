@@ -213,7 +213,7 @@ chdir = /
 Set correct access rights:
 
 ```console
-user@server:~$ chmod +x /usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master
+user@server:~$ sudo chmod +x /usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master
 ```
 
 Now resync the websites using ISPConfig control panel: go to `"Tools"->"Sync Tools"->"Resync"`.
