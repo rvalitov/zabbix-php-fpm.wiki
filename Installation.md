@@ -1,4 +1,4 @@
-Please follow the instructions below to install and configure the template.
+Please follow the instructions below to install and configure the template. Note: the commands that require special privileges use `sudo` in the examples below. You can run them with `sudo` under a normal user or under `root`.
 
 # 1. On Zabbix agents
 Perform the following operations on all servers with Zabbix agent and PHP-FPM from which you want to capture the data.
@@ -8,33 +8,33 @@ Install required packages.
 
 ##### For `apt-get` based environments (Debian, Ubuntu, etc.):
 
-```bash
-sudo apt-get update
-sudo apt-get -y install grep gawk lsof jq unzip
+```console
+user@server:~$ sudo apt-get update
+user@server:~$ sudo apt-get -y install grep gawk lsof jq unzip
 ```
 Additionally, for Debian Jessie 8.x and earlier (or for equivalent Ubuntu version):
 
-```bash
-sudo apt-get -y install libfcgi0ldbl
+```console
+user@server:~$ sudo apt-get -y install libfcgi0ldbl
 ```
 
 Additionally, for Debian Stretch 9.x and later (or for equivalent Ubuntu version):
 
-```bash
-sudo apt-get -y install libfcgi-bin
+```console
+user@server:~$ sudo apt-get -y install libfcgi-bin
 ```
 
 ##### For `yum` based environments (CentOS):
 
-```bash
-yum check-update
-yum install grep gawk lsof jq fcgi unzip
+```console
+user@server:~$ sudo yum check-update
+user@server:~$ sudo yum install grep gawk lsof jq fcgi unzip
 ```
 
 If some utilities not found and failed to install, then add `EPEL` repository:
 
 ```console
-yum install epel-release
+user@server:~$ sudo yum install epel-release
 ```
 
 Then try to install the required utilities again.
@@ -48,7 +48,11 @@ If you don't have such directory, please, create it first.
 To download a stable release, run command:
 
 ```console
-curl -L $(curl -s https://api.github.com/repos/rvalitov/zabbix-php-fpm/releases/latest | grep 'zipball_' | cut -d\" -f4) --output /tmp/zabbix-php-fpm.zip
+user@server:~$ curl -L $(curl -s https://api.github.com/repos/rvalitov/zabbix-php-fpm/releases/latest | grep 'zipball_' | cut -d\" -f4) --output /tmp/zabbix-php-fpm.zip
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100 33138    0 33138    0     0  49607      0 --:--:-- --:--:-- --:--:-- 18.3M
 ```
 
 ### 1.2.2. To use development version
@@ -56,29 +60,52 @@ curl -L $(curl -s https://api.github.com/repos/rvalitov/zabbix-php-fpm/releases/
 To download a developement version, run command:
 
 ```console
-wget https://github.com/rvalitov/zabbix-php-fpm/archive/master.zip -O /tmp/zabbix-php-fpm.zip
+user@server:~$ wget https://github.com/rvalitov/zabbix-php-fpm/archive/master.zip -O /tmp/zabbix-php-fpm.zip
+--2020-07-03 09:15:23--  https://github.com/rvalitov/zabbix-php-fpm/archive/master.zip
+Resolving github.com (github.com)... 140.82.118.4
+Connecting to github.com (github.com)|140.82.118.4|:443... connected.
+HTTP request sent, awaiting response... 302 Found
+Location: https://codeload.github.com/rvalitov/zabbix-php-fpm/zip/master [following]
+--2020-07-03 09:15:24--  https://codeload.github.com/rvalitov/zabbix-php-fpm/zip/master
+Resolving codeload.github.com (codeload.github.com)... 140.82.113.9
+Connecting to codeload.github.com (codeload.github.com)|140.82.113.9|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: unspecified [application/zip]
+Saving to: ‘/tmp/zabbix-php-fpm.zip’
+
+/tmp/zabbix-php-fpm.zip      [ <=>                               ]  33.23K  --.-KB/s    in 0.09s
+
+2020-07-03 09:15:24 (384 KB/s) - ‘/tmp/zabbix-php-fpm.zip’ saved [34030]
 ```
 ### 1.2.3. Unzip and configure
  
 Unzip the downloaded archive:
 
 ```console
-unzip -j /tmp/zabbix-php-fpm.zip "*/zabbix/*" "*/ispconfig/*" -d /tmp/zabbix-php-fpm
+user@server:~$ unzip -j /tmp/zabbix-php-fpm.zip "*/zabbix/*" "*/ispconfig/*" -d /tmp/zabbix-php-fpm
+Archive:  /tmp/zabbix-php-fpm.zip
+3f42afd59a8dd84d9ef4bcf0de5f5d789784516a
+  inflating: /tmp/zabbix-php-fpm/ispconfig.patch
+  inflating: /tmp/zabbix-php-fpm/php_fpm_pool.conf.master
+  inflating: /tmp/zabbix-php-fpm/userparameter_php_fpm.conf
+  inflating: /tmp/zabbix-php-fpm/zabbix_php_fpm_discovery.sh
+  inflating: /tmp/zabbix-php-fpm/zabbix_php_fpm_status.sh
+  inflating: /tmp/zabbix-php-fpm/zabbix_php_fpm_template_4.0.xml
 ```
 
 Copy the required files to the Zabbix agent configuration directory:
 
 ```console
-sudo cp /tmp/zabbix-php-fpm/userparameter_php_fpm.conf $(find /etc/zabbix/ -name zabbix_agentd*.d -type d | head -n1)
-sudo cp /tmp/zabbix-php-fpm/zabbix_php_fpm_discovery.sh /etc/zabbix/
-sudo cp /tmp/zabbix-php-fpm/zabbix_php_fpm_status.sh /etc/zabbix/
+user@server:~$ sudo cp /tmp/zabbix-php-fpm/userparameter_php_fpm.conf $(find /etc/zabbix/ -name zabbix_agentd*.d -type d | head -n1)
+user@server:~$ sudo cp /tmp/zabbix-php-fpm/zabbix_php_fpm_discovery.sh /etc/zabbix/
+user@server:~$ sudo cp /tmp/zabbix-php-fpm/zabbix_php_fpm_status.sh /etc/zabbix/
 ```
 
 Configure access rights:
 
 ```console
-sudo chmod +x /etc/zabbix/zabbix_php_fpm_discovery.sh
-sudo chmod +x /etc/zabbix/zabbix_php_fpm_status.sh
+user@server:~$ sudo chmod +x /etc/zabbix/zabbix_php_fpm_discovery.sh
+user@server:~$ sudo chmod +x /etc/zabbix/zabbix_php_fpm_status.sh
 ```
 
 ## 1.3. Root privileges
@@ -87,7 +114,7 @@ Automatic detection of pools and acessing sockets require root privileges. We ne
 Edit the `/etc/sudoers` file by running command:
 
 ```console
-sudo visudo
+user@server:~$ sudo visudo
 ```
 
 Add the following line to this file:
@@ -101,7 +128,7 @@ Here we specified `zabbix` as the user under which the Zabbix Agent is run. This
 If you have [SELinux](https://wiki.centos.org/HowTos/SELinux) enabled, please disable it, otherwise everything we've done with `visudo` will be ignored. You can disable SELinux using the following command:
 
 ```console
-sudo setenforce 0
+user@server:~$ sudo setenforce 0
 ```
 
 Alternatively, you can configure SELinux to handle our modifications to `sudoers`, but this is beyond the scope of this manual. If you achieve success with such configuration, please, share it to update this manual.
@@ -115,20 +142,20 @@ The main option that limits the PHP-FPM backlog option is `net.core.somaxconn`.
 See the current setting, usually it's `128`:
 
 ```console
-cat /proc/sys/net/core/somaxconn
+user@server:~$ cat /proc/sys/net/core/somaxconn
 128
 ```
 
 Let's increase it to 1024:
 
 ```console
-echo "net.core.somaxconn=1024" | sudo tee -a /etc/sysctl.conf
+user@server:~$ echo "net.core.somaxconn=1024" | sudo tee -a /etc/sysctl.conf
 ```
 
 Now we can cause the settings to be loaded by running:
 
 ```console
-sudo sysctl -p
+user@server:~$ sudo sysctl -p
 ```
 
 ## 1.5. Adjust ISPConfig
@@ -147,7 +174,7 @@ Please, use one of the methods below to adjust the settings of ISPConfig.
 Apply the patch using the following command:
 
 ```console
-patch /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master --input=/tmp/zabbix-php-fpm/ispconfig.patch --output=/usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master --reject-file=-
+user@server:~$ sudo patch /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master --input=/tmp/zabbix-php-fpm/ispconfig.patch --output=/usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master --reject-file=-
 ```
 
 ### 1.5.2. Method #2. Manually adjust the template
@@ -159,7 +186,7 @@ Use this method if any of the statements below are true:
 First we need to copy the original template file `php_fpm_pool.conf.master` of ISPConfig to the override directory (don't do that if you already have your own customizations of the PHP-FPM template in ISPConfig - in this case you should already have the required file in the required location):
 
 ```console
-cp /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master /usr/local/ispconfig/server/conf-custom/
+user@server:~$ sudo cp /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master /usr/local/ispconfig/server/conf-custom/
 ```
 
 Edit the copied file `/usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master` and add there the following line after the last `pm` setting:
@@ -186,7 +213,7 @@ chdir = /
 Set correct access rights:
 
 ```console
-chmod +x /usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master
+user@server:~$ chmod +x /usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master
 ```
 
 Now resync the websites using ISPConfig control panel: go to `"Tools"->"Sync Tools"->"Resync"`.
@@ -207,15 +234,15 @@ pm.status_path = /php-fpm-status
 You can set another path here if needed. Finally, restart the PHP-FPM, for example:
 
 ```console
-sudo service php7.3-fpm restart
+user@server:~$ sudo service php7.3-fpm restart
 ```
 
 ## 1.7. Clean up
 Delete temporary files:
 
 ```console
-rm /tmp/zabbix-php-fpm.zip
-rm -rf /tmp/zabbix-php-fpm/
+user@server:~$ rm /tmp/zabbix-php-fpm.zip
+user@server:~$ rm -rf /tmp/zabbix-php-fpm/
 ```
 
 # 2. On Zabbix Server
