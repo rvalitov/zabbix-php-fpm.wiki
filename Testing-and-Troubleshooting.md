@@ -18,9 +18,14 @@ If the template imported successfully and you assigned it to your host, but do n
 This step checks that the script to discover PHP-FPM pools works on your machine. Run the following command (replace `POOL_PATH` with the status path of PHP-FPM that you set in `pm.status_path` in the [installation step](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#16-adjust-php-fpm-pools-configuration), the default value is `/php-fpm-status`) on your monitored host:
 
 ```console
-root@server:/etc/zabbix#bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
+user@server:~$ sudo -u zabbix sudo bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
 ```
 **Important:** please make sure that you use `bash` in the command above, not `sh` or other alternatives, otherwise you may get a script syntax error message.
+**Note:** we use `sudo` two times here. First `sudo` is used to run the command as `zabbix` user, second `sudo` is used to run the script with root privileges. This approach provides maximum simulation how zabbix agent runs it. You may also test the script directly without running it as `zabbix` user:
+
+```console
+user@server:~$ sudo bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
+```
 
 The output should be a valid JSON with a list of pools and their sockets, something like below (you may want to use [online JSON tool](https://jsonformatter.curiousconcept.com/) for pretty formatting of the response):
 
@@ -45,7 +50,7 @@ The output should be a valid JSON with a list of pools and their sockets, someth
 
 For further investigation you can run the script above with `debug` option to get more details, example:
 ```console
-root@server:/etc/zabbix#bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH debug
+user@server:~$ sudo -u zabbix sudo bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH debug
 Debug mode enabled
 Success: found socket /var/lib/php7.3-fpm/web1.sock for pool web1, raw process info: php-fpm7. 5094 web1 11u unix 0x00000000dd9ea858 0t0 104495372 /var/lib/php7.3-fpm/web1.sock type=STREAM
 Success: found socket /var/lib/php7.3-fpm/web4.sock for pool web4, raw process info: php-fpm7. 5096 web4 11u unix 0x00000000562748dd 0t0 104495374 /var/lib/php7.3-fpm/web4.sock type=STREAM
@@ -74,7 +79,37 @@ The script can show you the list of utilities that are missing on your system an
 If some pools are missing, then you can manually check that they do really exist and are running, for example, using command:
 
 ```console
-ps aux | grep "php-fpm"
+user@server:~$ sudo ps aux | grep "php-fpm"
+root     17953  0.0  0.5 260052 41428 ?        Ss   09:23   0:00 php-fpm: master process (/etc/php/7.3/fpm/php-fpm.conf)
+web1     17954  0.0  0.1 259900 10672 ?        S    09:23   0:00 php-fpm: pool web1
+web1     17955  0.0  0.1 259900 10672 ?        S    09:23   0:00 php-fpm: pool web1
+web11    17956  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web11
+web11    17957  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web11
+web14    17958  0.0  0.1 259900 10672 ?        S    09:23   0:00 php-fpm: pool web14
+web14    17959  0.0  0.1 259900 10672 ?        S    09:23   0:00 php-fpm: pool web14
+web16    17960  0.2  0.5 267520 46436 ?        S    09:23   0:02 php-fpm: pool web16
+web16    17961  0.1  0.5 267516 45896 ?        S    09:23   0:01 php-fpm: pool web16
+web17    17962  0.5  0.5 265136 40984 ?        S    09:23   0:05 php-fpm: pool web17
+web17    17963  0.5  0.5 265216 40832 ?        S    09:23   0:04 php-fpm: pool web17
+web18    17964  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web18
+web18    17965  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web18
+web2     17966  0.0  0.1 259900 10672 ?        S    09:23   0:00 php-fpm: pool web2
+web2     17967  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web2
+web21    17968  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web21
+web21    17969  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web21
+web22    17970  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web22
+web22    17971  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web22
+web3     17972  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web3
+web3     17973  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web3
+web4     17974  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web4
+web4     17975  0.0  0.1 259900 12400 ?        S    09:23   0:00 php-fpm: pool web4
+web5     17976  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web5
+web5     17977  0.0  0.1 259900 12396 ?        S    09:23   0:00 php-fpm: pool web5
+web6     17978  1.7  0.8 350240 68892 ?        S    09:23   0:17 php-fpm: pool web6
+web6     17979  1.4  0.7 345780 64620 ?        S    09:23   0:13 php-fpm: pool web6
+www-data 17980  0.0  0.1 259896 10676 ?        S    09:23   0:00 php-fpm: pool www
+www-data 17981  0.0  0.1 259896 10676 ?        S    09:23   0:00 php-fpm: pool www
+web6     18036  1.3  0.6 273096 54488 ?        S    09:23   0:12 php-fpm: pool web6
 ```
 
 In the list you should see your pool. If it's not there, then it means it's not running (not functional).
@@ -89,13 +124,13 @@ Please, install this utility first, because usually it's not installed automatic
 ##### For `apt-get` based environments (Debian, Ubuntu, etc.):
 
 ```console
-apt-get install zabbix-get
+user@server:~$ sudo apt-get install zabbix-get
 ```
 
 ##### For `yum` based environments (CentOS):
 
 ```console
-yum install zabbix-get
+user@server:~$ sudo yum install zabbix-get
 ```
 
 ### Command examples
@@ -111,13 +146,13 @@ All commands should return valid JSON data. If any error happens then it will be
 #### 1) Discover PHP-FPM pools
 Command syntax:
 
-```
-zabbix_get -s ZABBIX_HOST_IP -p ZABBIX_HOST_PORT -k php-fpm.discover["POOL_URL"]
+```console
+user@server:~$ zabbix_get -s ZABBIX_HOST_IP -p ZABBIX_HOST_PORT -k php-fpm.discover["POOL_URL"]
 ```
 
 Command output example:
 ```console
-root@server:/# zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.discover["/php-fpm-status"]
+user@server:~$ zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.discover["/php-fpm-status"]
 {"data":[{"{#POOLNAME}":"www","{#POOLSOCKET}":"/run/php/php7.3-fpm.sock"},{"{#POOLNAME}":"www2","{#POOLSOCKET}":"localhost:9001"}]}
 ```
 
@@ -134,13 +169,13 @@ Most common problems of testing the `php-fpm.discover` key:
 Command syntax:
 
 ```console
-zabbix_get -s ZABBIX_HOST_IP -p ZABBIX_HOST_PORT -k php-fpm.status["POOL_URL","POOL_PATH"]
+user@server:~$ zabbix_get -s ZABBIX_HOST_IP -p ZABBIX_HOST_PORT -k php-fpm.status["POOL_URL","POOL_PATH"]
 ```
 
 Command output example:
 
 ```console
-root@server:/# zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.status["localhost:9001","/php-fpm-status"]
+user@server:~$ zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.status["localhost:9001","/php-fpm-status"]
 {"pool":"www2","process manager":"static","start time":1578093850,"start since":149,"accepted conn":3,"listen queue":0,"max listen queue":0,"listen queue len":511,"idle processes":4,"active processes":1,"total processes":5,"max active processes":1,"max children reached":0,"slow requests":0}
 ```
 
@@ -148,10 +183,10 @@ root@server:/# zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.status["localhost:900
 This problem may happen when you download the files in Windows, edit them and then upload them to your Linux server. In this case the scripts may have line endings in Windows style, but Linux style are required. You may use `dos2unix` utility to change the line endings on the Linux server, for example:
 
 ```console
-user@server:/# sudo apt-get install dos2unix -y
-user@server:/# sudo dos2unix /etc/zabbix/zabbix_php_fpm_discovery.sh
+user@server:~$ sudo apt-get install dos2unix -y
+user@server:~$ sudo dos2unix /etc/zabbix/zabbix_php_fpm_discovery.sh
 dos2unix: converting file /etc/zabbix/zabbix_php_fpm_discovery.sh to Unix format...
-user@server:/# sudo dos2unix /etc/zabbix/zabbix_php_fpm_status.sh
+user@server:~$ sudo dos2unix /etc/zabbix/zabbix_php_fpm_status.sh
 dos2unix: converting file /etc/zabbix/zabbix_php_fpm_status.sh to Unix format...
 ``` 
 
