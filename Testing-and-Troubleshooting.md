@@ -18,7 +18,7 @@ If the template imported successfully and you assigned it to your host, but do n
 This step checks that the script to discover PHP-FPM pools works on your machine. Run the following command (replace `POOL_PATH` with the status path of PHP-FPM that you set in `pm.status_path` in the [installation step](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#16-adjust-php-fpm-pools-configuration), the default value is `/php-fpm-status`) on your monitored host:
 
 ```console
-user@server:~$ sudo -u zabbix sudo bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
+user@server:~$ sudo -u zabbix sudo /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
 ```
 
 **Important:** please make sure that you use `bash` in the command above, not `sh` or other alternatives, otherwise you may get a script syntax error message.
@@ -52,7 +52,7 @@ The output should be a valid JSON with a list of pools and their sockets, someth
 
 For further investigation you can run the script above with `debug` option to get more details, example:
 ```console
-user@server:~$ sudo -u zabbix sudo bash /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH debug
+user@server:~$ sudo -u zabbix sudo /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH debug
 Debug mode enabled
 Success: found socket /var/lib/php7.3-fpm/web1.sock for pool web1, raw process info: php-fpm7. 5094 web1 11u unix 0x00000000dd9ea858 0t0 104495372 /var/lib/php7.3-fpm/web1.sock type=STREAM
 Success: found socket /var/lib/php7.3-fpm/web4.sock for pool web4, raw process info: php-fpm7. 5096 web4 11u unix 0x00000000562748dd 0t0 104495374 /var/lib/php7.3-fpm/web4.sock type=STREAM
