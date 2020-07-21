@@ -12,13 +12,13 @@ Install required packages.
 user@server:~$ sudo apt-get update
 user@server:~$ sudo apt-get -y install grep gawk lsof jq unzip bc
 ```
-Additionally, for Debian Jessie 8.x and earlier (or for equivalent Ubuntu version):
+Additionally, for Debian Jessie 8.x and older (or for Ubuntu 16 Xenial and older):
 
 ```console
 user@server:~$ sudo apt-get -y install libfcgi0ldbl
 ```
 
-Additionally, for Debian Stretch 9.x and later (or for equivalent Ubuntu version):
+Additionally, for Debian Stretch 9.x and newer (or for Ubuntu 18 Bioinc and newer):
 
 ```console
 user@server:~$ sudo apt-get -y install libfcgi-bin
