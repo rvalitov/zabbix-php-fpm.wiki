@@ -10,7 +10,7 @@ Install required packages.
 
 ```console
 user@server:~$ sudo apt-get update
-user@server:~$ sudo apt-get -y install grep gawk lsof jq unzip
+user@server:~$ sudo apt-get -y install grep gawk lsof jq unzip bc
 ```
 Additionally, for Debian Jessie 8.x and earlier (or for equivalent Ubuntu version):
 
@@ -28,7 +28,7 @@ user@server:~$ sudo apt-get -y install libfcgi-bin
 
 ```console
 user@server:~$ sudo yum check-update
-user@server:~$ sudo yum install grep gawk lsof jq fcgi unzip
+user@server:~$ sudo yum install grep gawk lsof jq fcgi unzip bc
 ```
 
 If some utilities not found and failed to install, then add `EPEL` repository:
