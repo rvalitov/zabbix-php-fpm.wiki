@@ -172,19 +172,27 @@ Please, use one of the methods below to adjust the settings of ISPConfig.
 ### 1.5.1. Method #1. Apply a patch
 **Caution**: don't use this method if you already have your own customizations of the PHP-FPM template in ISPConfig. 
 
-Apply the patch using the following command:
+Apply the patch for **PHP-FPM** the `php_fpm_pool.conf.master` file using the following command:
 
 ```console
-user@server:~$ sudo patch /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master --input=/tmp/zabbix-php-fpm/ispconfig.patch --output=/usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master --reject-file=-
+user@server:~$ sudo patch /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master --input=/tmp/zabbix-php-fpm/php-fpm.patch --output=/usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master --reject-file=-
 ```
+
+Apply the second patch for **NGINX** for the `nginx_vhost.conf.master` file using the following command:
+
+```console
+user@server:~$ sudo patch /usr/local/ispconfig/server/conf/nginx_vhost.conf.master --input=/tmp/zabbix-php-fpm/nginx.patch --output=/usr/local/ispconfig/server/conf-custom/nginx_vhost.conf.master --reject-file=-
+```
+
+Patch for **Apache** is not required.
 
 ### 1.5.2. Method #2. Manually adjust the template
 Use this method if any of the statements below are true:
 - the patch above does not work
-- you already have your own customizations of the PHP-FPM template in ISPConfig
+- you already have your own customizations of the PHP-FPM or NGINX template in ISPConfig
 - you prefer to have a full control of what happens on your server.
 
-First we need to copy the original template file `php_fpm_pool.conf.master` of ISPConfig to the override directory (don't do that if you already have your own customizations of the PHP-FPM template in ISPConfig - in this case you should already have the required file in the required location):
+First we need to copy the original **PHP-FPM** template file `php_fpm_pool.conf.master` of ISPConfig to the override directory (don't do that if you already have your own customizations of the PHP-FPM template in ISPConfig - in this case you should already have the specified configuration file in the specified location):
 
 ```console
 user@server:~$ sudo cp /usr/local/ispconfig/server/conf/php_fpm_pool.conf.master /usr/local/ispconfig/server/conf-custom/
@@ -209,12 +217,38 @@ chdir = /
 &lt;tmpl_if name='php_fpm_chroot'&gt;
 </pre>
 
+Finally, we should update the **NGINX** template: copy the original template file `nginx_vhost.conf.master` of ISPConfig to the override directory (don't do that if you already have your own customizations of the NGINX template in ISPConfig - in this case you should already have the specified configuration file in the specified location):
+
+```console
+user@server:~$ sudo cp /usr/local/ispconfig/server/conf/nginx_vhost.conf.master /usr/local/ispconfig/server/conf-custom/
+```
+
+Edit the copied file `/usr/local/ispconfig/server/conf-custom/nginx_vhost.conf.master` and find the following line:
+
+```
+location ~ \.php$ {
+    try_files <tmpl_var name='rnd_php_dummy_file'> @php;
+}
+```
+
+Replace it with the following line:
+
+```
+location ~ (\.php|^/php-fpm-status)$ {
+    try_files <tmpl_var name='rnd_php_dummy_file'> @php;
+}
+```
+
+The value `/php-fpm-status` used above is the default (recommended) value used for PHP-FPM status path.
+If you use a different status path, please set it here.
+
 ### 1.5.3. Final adjustments for ISPConfig
 
 Set correct access rights:
 
 ```console
 user@server:~$ sudo chmod +x /usr/local/ispconfig/server/conf-custom/php_fpm_pool.conf.master
+user@server:~$ sudo chmod +x /usr/local/ispconfig/server/conf-custom/nginx_vhost.conf.master
 ```
 
 Now resync the websites using ISPConfig control panel: go to `"Tools"->"Sync Tools"->"Resync"`.
@@ -222,9 +256,9 @@ Check "Websites" only and click "Start":
 
 ![ISPConfig resync interface](https://github.com/rvalitov/zabbix-php-fpm/wiki/media/ispconfig-resync.jpg)
 
-## 1.6. Adjust PHP-FPM pools configuration
+## 1.6. Adjust PHP-FPM pools and web server configuration
 Follow this step if you don't use ISPConfig.
-In this case you need to enable the PHP-FPM status page for all of your pools manually.
+First you need to enable the **PHP-FPM status page** for all of your pools manually.
 Each pool must have the same status path, recommended value is `/php-fpm-status`.
 Please, edit all the pools' configuration files (for example for PHP 7.3 they are located in directory `/etc/php/7.3/fpm/pool.d`) by adding the following line:
 
@@ -237,6 +271,46 @@ You can set another path here if needed. Finally, restart the PHP-FPM, for examp
 ```console
 user@server:~$ sudo service php7.3-fpm restart
 ```
+
+If you use [**NGINX**](http://nginx.org/) as your web server, then you need to update the configuration of your websites, because NGINX does handle the PHP-FPM status page by default.
+You need to add the PHP-FPM status path (`/php-fpm-status` by default) to the [location](http://nginx.org/en/docs/http/ngx_http_core_module.html#location) that matches the PHP.
+NGINX is very flexible and there are different ways to achieve the same results.
+So below is a possible example of solution, it's not a strict "the one and only" way.
+A location for processing PHP files in NGINX may look as follows:
+
+```
+location ~ \.php$ {
+    try_files $uri =404;
+    include /etc/nginx/fastcgi_params;
+    fastcgi_pass unix:/var/lib/php7.3-fpm/web1.sock;
+    fastcgi_index index.php;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_intercept_errors on;
+}
+```
+
+In the example above `fastcgi_pass` points to a unix socket used to communicate with PHP-FPM for this website. It looks differently if you call PHP-FPM by IP address.
+The inner contents of the NGINX location above may look differently in your case.
+What is important: the location that you have provides correct functioning of PHP-FPM with NGINX on your server.
+What you need to do is to modify the regexp location condition to match the PHP-FPM status path; for the example above change:
+
+```
+location ~ \.php$ {
+```
+
+to
+
+```
+location ~ (\.php|^/php-fpm-status)$ {
+```
+
+Finally, restart NGINX service:
+
+```console
+user@server:~$ sudo service nginx restart
+```
+
+**Note**: no special modifications required for [**Apache**](https://httpd.apache.org/) web server. 
 
 ## 1.7. Clean up
 Delete temporary files:
