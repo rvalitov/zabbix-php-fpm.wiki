@@ -18,7 +18,7 @@ Additionally, for Debian Jessie 8.x and older (or for Ubuntu 16 Xenial and older
 user@server:~$ sudo apt-get -y install libfcgi0ldbl
 ```
 
-Additionally, for Debian Stretch 9.x and newer (or for Ubuntu 18 Bioinc and newer):
+Additionally, for Debian Stretch 9.x and newer (or for Ubuntu 18 Bionic and newer):
 
 ```console
 user@server:~$ sudo apt-get -y install libfcgi-bin
@@ -42,7 +42,7 @@ Then try to install the required utilities again.
 ## 1.2. Install Zabbix PHP-FPM template
 First, please, download the template archive: you can use either the [latest published release](https://github.com/rvalitov/zabbix-php-fpm/releases/latest) (the latest stable version, I hope :sweat_smile:) or use the active development version (that contains all the latest features and updates).
 Below we will download the archive to a temporary directory `/tmp` that usually presents in all OS. 
-If you don't have such directory, please, create it first. 
+If you don't have such a directory, please, create it first. 
 
 ### 1.2.1. To use stable release
 To download a stable release, run command:
@@ -57,7 +57,7 @@ user@server:~$ curl -L $(curl -s https://api.github.com/repos/rvalitov/zabbix-ph
 
 ### 1.2.2. To use development version
 
-To download a developement version, run command:
+To download a development version, run command:
 
 ```console
 user@server:~$ wget https://github.com/rvalitov/zabbix-php-fpm/archive/master.zip -O /tmp/zabbix-php-fpm.zip
@@ -109,7 +109,7 @@ user@server:~$ sudo chmod +x /etc/zabbix/zabbix_php_fpm_status.sh
 ```
 
 ## 1.3. Root privileges
-Automatic detection of pools and acessing sockets require root privileges. We need to allow Zabbix use `sudo` for our scripts.
+Automatic detection of pools and accessing sockets require root privileges. We need to allow Zabbix use `sudo` for our scripts.
 
 Edit the `/etc/sudoers` file by running command:
 
@@ -123,7 +123,8 @@ Add the following line to this file:
 zabbix ALL = NOPASSWD: /etc/zabbix/zabbix_php_fpm_discovery.sh,/etc/zabbix/zabbix_php_fpm_status.sh
 ```
 
-Here we specified `zabbix` as the user under which the Zabbix Agent is run. This is the default name, but if you have a custom installation with different name, then please, change it accordingly. Save and exit the editor. Your modifications will be applied.
+Here we specified `zabbix` as the user in the system used to run the Zabbix Agent.
+`zabbix` is the default name, but if you have a custom installation with a different name, then please, change it accordingly. Save and exit the editor. Your modifications will be applied.
 
 If you have [SELinux](https://wiki.centos.org/HowTos/SELinux) enabled, please disable it, otherwise everything we've done with `visudo` will be ignored. You can disable SELinux using the following command:
 
@@ -131,7 +132,7 @@ If you have [SELinux](https://wiki.centos.org/HowTos/SELinux) enabled, please di
 user@server:~$ sudo setenforce 0
 ```
 
-Alternatively, you can configure SELinux to handle our modifications to `sudoers`, but this is beyond the scope of this manual. If you achieve success with such configuration, please, share it to update this manual.
+Alternatively, you can configure SELinux to handle our modifications to `sudoers`, but this is beyond the scope of this manual. If you achieve success in this area, please, share it to update this manual.
 
 That's all. 
 
@@ -159,7 +160,7 @@ user@server:~$ sudo sysctl -p
 ```
 
 ## 1.5. Adjust ISPConfig
-This step is required only if you use [ISPConfig](https://www.ispconfig.org/).
+Follow this step only if you use [ISPConfig](https://www.ispconfig.org/).
 ISPConfig does not enable PHP-FPM status page by default. 
 We will enable it by making an override of original template of ISPConfig and add a custom directive there.
 Please, check the installation path of ISPConfig in your system.
@@ -222,10 +223,10 @@ Check "Websites" only and click "Start":
 ![ISPConfig resync interface](https://github.com/rvalitov/zabbix-php-fpm/wiki/media/ispconfig-resync.jpg)
 
 ## 1.6. Adjust PHP-FPM pools configuration
-This step is required if you don't use ISPConfig.
+Follow this step if you don't use ISPConfig.
 In this case you need to enable the PHP-FPM status page for all of your pools manually.
 Each pool must have the same status path, recommended value is `/php-fpm-status`.
-Please, edit all the pools configuration files (for example for PHP 7.3 they are located in directory `/etc/php/7.3/fpm/pool.d`) by adding the following line:
+Please, edit all the pools' configuration files (for example for PHP 7.3 they are located in directory `/etc/php/7.3/fpm/pool.d`) by adding the following line:
 
 ```
 pm.status_path = /php-fpm-status
@@ -250,20 +251,20 @@ user@server:~$ rm -rf /tmp/zabbix-php-fpm/
 Download this project's archive to your computer (the release must be the same you selected when installing template archive at Zabbix agent):
 
 - To use a stable release, open the [latest release page](https://github.com/rvalitov/zabbix-php-fpm/releases/latest) and click on "Source code (zip)" button at the end of the page.
-- To use a developement version, download [this archive](https://github.com/rvalitov/zabbix-php-fpm/archive/master.zip).
+- To use a development version, download [this archive](https://github.com/rvalitov/zabbix-php-fpm/archive/master.zip).
 
 Extract the XML template file from the archive that corresponds to your version of Zabbix server.
 For example, use file `/zabbix/zabbix_php_fpm_template_4.0.xml` for Zabbix server 4.0. If there's no version of the template that matches your version of Zabbix server, then try to use the nearest version of the template that is not higher than your version of Zabbix server.
-For example, template version 4.0 also works for higher versions of Zabbix server, such as 4.2 and 4.4. But template version 4.0 will not work for Zabbix 3.x.
+For example, template version 4.0 also works for higher versions of Zabbix server, such as 4.2 and 4.4. However, template version 4.0 will not work for Zabbix 3.x.
 Upload the extracted file to your Zabbix server. To do so go to `"Configuration"->"Templates"->"Import"` in Zabbix frontend:
 ![Zabbix template import interface](https://github.com/rvalitov/zabbix-php-fpm/wiki/media/zabbix-import.jpg)
 
 ## 2.2. Add the template to your hosts
-Add template "Template App PHP-FPM" to the desired hosts.
+Add the template "Template App PHP-FPM" to the desired hosts.
 If you use a custom status path (the default is `/php-fpm-status`), then configure it in the macros section of the host by adding value:
 
 ```
 {$PHP_FPM_STATUS_URL}=your status path
 ```
 
-The setup is finished, just wait a couple of minutes till Zabbix discovers all your pools and captures the data.
+The setup is complete, just wait a couple of minutes till Zabbix discovers all your pools and captures the data.

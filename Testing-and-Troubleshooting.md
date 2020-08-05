@@ -1,4 +1,4 @@
-If you have any problem with the template, please read this section first. If you don't find your problem here, please check the [open issues](https://github.com/rvalitov/zabbix-php-fpm/issues) - may be it's already reported and the work is in progress to fix it. Otherwise open a new issue there.
+If you have any problem with the template, please read this section first. If you don't find your problem here, please check the [open issues](https://github.com/rvalitov/zabbix-php-fpm/issues) - perhaps it's already reported, and the work is in progress to fix it. Otherwise, open a new issue there.
 
 # 1. Template import failure on Zabbix server
 To view the import errors, please click the "Details" section in the Zabbix GUI. It should be on the same import page near the error message:
@@ -12,7 +12,7 @@ Most common errors:
 - `Prototype "X" contains item prototypes from multiple discovery rules`. This problem means that you have a conflict of names: this template you are trying to import uses names of discovery rules, items, etc. that are already defined in your Zabbix server in some existing template. Usually it happens when you tried different PHP-FPM templates from different vendors, so they may use the same naming conventions. You should remove (using `Delete and Clear` button) the conflicting template prior to importing this one. **Note**: using `Delete` button instead of `Delete and Clear` does not completely remove all data associated with the template, as a result it does not solve the conflict. Please use `Delete and Clear` button only. 
 
 # 2. The template does not work
-If the template imported successfully and you assigned it to your host, but do not see the data (it's partially or completely missing) from this template in Zabbix, then please follow the steps below to find the cause of the problem and the related solution.
+If the template imported successfully, and you assigned it to your host, but do not see the data (it's partially or completely missing) from this template in Zabbix, then please follow the steps below to find the cause of the problem and the related solution.
 
 ## 2.1. Check auto discovery
 This step checks that the script to discover PHP-FPM pools works on your machine. Run the following command (replace `POOL_PATH` with the status path of PHP-FPM that you set in `pm.status_path` in the [installation step](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#16-adjust-php-fpm-pools-configuration), the default value is `/php-fpm-status`) on your monitored host:
@@ -21,7 +21,7 @@ This step checks that the script to discover PHP-FPM pools works on your machine
 user@server:~$ sudo -u zabbix sudo /etc/zabbix/zabbix_php_fpm_discovery.sh POOL_PATH
 ```
 
-**Important:** please make sure that you use `bash` in the command above, not `sh` or other alternatives, otherwise you may get a script syntax error message.
+**Important:** please make sure you use `bash` in the command above, not `sh` or other alternatives, otherwise you may get a script syntax error message.
 
 **Note:** we use `sudo` two times here. First `sudo` is used to run the command as `zabbix` user, second `sudo` is used to run the script with root privileges. This approach provides maximum simulation how zabbix agent runs it. You may also test the script directly without running it as `zabbix` user:
 
@@ -63,7 +63,7 @@ Resulting JSON data for Zabbix:
 
 Any warning or error messages will be displayed here. 
 
-**Note:** having a warning messages when `debug` mode is enabled does not necessarily mean that you have a error here, because different OS may provide data about processes differently. So, if you don't see any error messages here, then the script works fine.
+**Note:** seeing a warning message when `debug` mode is enabled does not necessarily mean you have an error here, because different OS may provide data about processes differently. So, if you don't see any error messages here, then the script works fine.
 
 The script can show you the list of utilities that are missing on your system and must be installed. We require the following utilities to be installed:
 
@@ -78,7 +78,7 @@ The script can show you the list of utilities that are missing on your system an
 - `printf`
 - `whoami`    
 
-If some pools are missing, then you can manually check that they do really exist and are running, for example, using command:
+If some pools are missing, then you can manually check they do really exist and are running, for example, using command:
 
 ```console
 user@server:~$ sudo ps aux | grep "php-fpm"
@@ -117,7 +117,7 @@ web6     18036  1.3  0.6 273096 54488 ?        S    09:23   0:12 php-fpm: pool w
 In the list you should see your pool. If it's not there, then it means it's not running (not functional).
 
 ## 2.2. Test with `zabbix_get`
-If auto discovery script works correctly, but Zabbix server still does not recieve data from Zabbix agent, then this step will help to test the connection between the Zabbix server and the Zabbix agent.
+If auto discovery script works correctly, but Zabbix server still does not receive data from Zabbix agent, then this step will help to test the connection between the Zabbix server and the Zabbix agent.
 Please, use the [`zabbix_get`](https://www.zabbix.com/documentation/4.4/manual/concepts/get) utility from your Zabbix Server to test that you can get the data from the Zabbix Agent (host).
 
 ### Installation
@@ -161,11 +161,11 @@ user@server:~$ zabbix_get -s 127.0.0.1 -p 10050 -k php-fpm.discover["/php-fpm-st
 Most common problems of testing the `php-fpm.discover` key:
 
 - The resulting JSON data is empty, but the discovery script started manually works. Then it's a problem of insufficient privileges of Zabbix agent. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual.
-- Error `ZBX_NOTSUPPORTED: Unsupported item key`. It means the `userparameter_php_fpm.conf` file is ignored by the Zabbix agent. Please, make sure that you copied this file to correct location and you have restarted the Zabbix agent.
-- Error `php_fpm.cache: Permission denied` means that the script has insufficient permissions. Please, check that you granted privileges to the PHP-FPM auto discovery script or run Zabbix agent as root user. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual.
-- Message `cannot create temp file for here-document: Permission denied` means that the script has insufficient permissions. Please, check that you granted privileges to the PHP-FPM auto discovery script or run Zabbix agent as root user. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual.
-- Message `Error: write permission is not granted to user USER for cache file php_fpm.cache` means that the user of Zabbix agent does not have required privileges. Please, check that you granted privileges to the PHP-FPM auto discovery script or run Zabbix agent as root user. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual. You may need to manually delete the `php_fpm.cache` after granting the privileges.
-- Message `/usr/bin/sudo: Permission denied`. Make sure that you correctly configured the root privileges for Zabbix using the `visudo`. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual. Another reason can be that you have SELinux enabled that does not allow to execute the `sudo` command. You can disable SELinux with command `setenforce 0`.
+- Error `ZBX_NOTSUPPORTED: Unsupported item key`. It means the `userparameter_php_fpm.conf` file is ignored by the Zabbix agent. Please, make sure you copied this file to correct location, and you have restarted the Zabbix agent.
+- Error `php_fpm.cache: Permission denied` means that the script has insufficient permissions. Please, check you granted privileges to the PHP-FPM auto discovery script or run Zabbix agent as root user. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual.
+- Message `cannot create temp file for here-document: Permission denied` means that the script has insufficient permissions. Please, check you granted privileges to the PHP-FPM auto discovery script or run Zabbix agent as root user. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual.
+- Message `Error: write permission is not granted to user USER for cache file php_fpm.cache` means that the user of Zabbix agent does not have required privileges. Please, check you granted privileges to the PHP-FPM auto discovery script or run Zabbix agent as root user. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual. You may need to manually delete the `php_fpm.cache` after granting the privileges.
+- Message `/usr/bin/sudo: Permission denied`. Make sure you correctly configured the root privileges for Zabbix using the `visudo`. Please, check again section ["Root privileges"](https://github.com/rvalitov/zabbix-php-fpm/wiki/Installation#13-root-privileges) of the installation manual. Another reason can be that you have SELinux enabled that does not allow to execute the `sudo` command. You can disable SELinux with command `setenforce 0`.
 
 #### 2) Get status of required pool
 Command syntax:
